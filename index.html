@@ -10,30 +10,54 @@
   html, body { margin:0; height:100%; background:#03040a; color:#eaf2ff;
     font-family:"Segoe UI", Tahoma, system-ui, sans-serif; overflow:hidden; overscroll-behavior:none; }
   body { -webkit-tap-highlight-color:transparent; user-select:none; }
-  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
-  #hud { position:fixed; top:0; right:0; left:0; display:flex; justify-content:space-between;
-    padding:calc(env(safe-area-inset-top,0px) + 12px) 16px; pointer-events:none; font-variant-numeric:tabular-nums; }
+
+  canvas#scene { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; z-index:0; }
+
+  /* one counter only, top centre, clear of the thumb */
+  #hud { position:fixed; top:0; left:0; right:0; z-index:5; display:flex; justify-content:center;
+    padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 0; pointer-events:none;
+    font-variant-numeric:tabular-nums; }
   #hud[hidden] { display:none; }
-  .stat { display:flex; flex-direction:column; gap:1px; }
-  .label { font-size:10px; letter-spacing:.14em; color:#7b8ba6; }
-  .value { font-size:26px; font-weight:700; line-height:1; }
-  .value.small { font-size:16px; color:#7b8ba6; font-weight:600; }
-  .overlay { position:fixed; inset:0; display:grid; place-items:center; padding:22px; text-align:center;
-    background:radial-gradient(120% 80% at 50% 40%, rgba(3,4,10,.35), rgba(3,4,10,.9)); }
+  .stat { display:flex; flex-direction:column; align-items:center; gap:2px;
+    padding:8px 18px; border-radius:14px; background:rgba(6,10,20,.55);
+    border:1px solid rgba(90,140,255,.18); }
+  .label { font-size:10px; letter-spacing:.16em; color:#8fa2c0; }
+  .value { font-size:24px; font-weight:700; line-height:1; }
+
+  /* overlays sit on top of the canvas, with a panel so text never fights the scene */
+  .overlay { position:fixed; inset:0; z-index:10; display:grid; place-items:center; padding:24px;
+    background:radial-gradient(120% 80% at 50% 45%, rgba(3,6,14,.72), rgba(3,6,14,.94));
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); text-align:center; }
   .overlay[hidden] { display:none; }
-  .card { width:min(380px,100%); }
-  h1 { margin:0 0 10px; font-size:56px; letter-spacing:-.02em;
+
+  .card { width:min(360px,100%); padding:26px 22px 22px; border-radius:22px;
+    background:linear-gradient(180deg, rgba(12,20,38,.96), rgba(7,12,24,.97));
+    border:1px solid rgba(90,140,255,.22);
+    box-shadow:0 24px 60px rgba(0,0,0,.55); display:flex; flex-direction:column; }
+
+  h1 { margin:0 0 16px; font-size:54px; line-height:1.05; letter-spacing:-.02em;
     background:linear-gradient(180deg,#ffffff,#4d8cff); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  p { margin:0 0 9px; color:#93a3bd; line-height:1.7; font-size:14px; }
-  b { color:#eaf2ff; font-weight:600; }
-  .btn { margin-top:14px; width:100%; padding:15px; border:0; border-radius:12px; cursor:pointer;
+
+  p { margin:0; font-size:15px; line-height:1.9; color:#a7b6cd; }
+  p.lead { margin-bottom:10px; }
+  p.warn { color:#eaf2ff; font-weight:600; }
+
+  .btn { margin-top:22px; width:100%; padding:16px; border:0; border-radius:14px; cursor:pointer;
     background:linear-gradient(180deg,#5b9dff,#2f6cff); color:#fff; font:inherit; font-size:17px; font-weight:700; }
   .btn:active { transform:scale(.99); }
-  #endScore { font-size:48px; font-weight:700; margin:4px 0 2px; }
-  .record { color:#ffd166; font-weight:600; }
-  .credit { margin-top:16px; font-size:12px; color:#5f6d85; }
-  .credit a { color:#5f6d85; }
-  #flash { position:fixed; inset:0; background:#ff2d6f; opacity:0; pointer-events:none; transition:opacity .35s; }
+
+  .credit { margin-top:16px; font-size:12px; line-height:1.6; color:#67748b; }
+  .credit a { color:#67748b; }
+
+  /* game over block */
+  .kicker { font-size:14px; letter-spacing:.06em; color:#8fa2c0; margin-bottom:6px; }
+  #endScore { font-size:52px; font-weight:700; line-height:1.15; color:#eaf2ff; }
+  .divider { height:1px; margin:18px 0 16px; background:linear-gradient(90deg, transparent, rgba(90,140,255,.35), transparent); }
+  #endLine { font-size:15px; color:#a7b6cd; }
+  .record { margin-top:10px; font-size:15px; font-weight:700; color:#ffd166; }
+  .record[hidden] { display:none; }
+
+  #flash { position:fixed; inset:0; z-index:20; background:#ff2d6f; opacity:0; pointer-events:none; transition:opacity .35s; }
 </style>
 </head>
 <body>
@@ -44,17 +68,13 @@
     <span class="label">المسافة</span>
     <span class="value"><span id="score">0</span>م</span>
   </div>
-  <div class="stat" style="align-items:flex-start">
-    <span class="label">أحسن</span>
-    <span class="value small"><span id="best">0</span>م</span>
-  </div>
 </header>
 
 <section id="start" class="overlay">
   <div class="card">
     <h1>نفق</h1>
-    <p>طيران في نفق متولّد لحاله. حرّك الماوس أو إيدك عشان تتجنب المكعبات، والسرعة بتزيد لوحدها.</p>
-    <p><b>الخبطة في مكعب = خلصت.</b> الحيطة بترجعك جوه النفق.</p>
+    <p class="lead">طيران في نفق متولّد لحاله. حرّك الماوس أو إيدك عشان تتجنب المكعبات، والسرعة بتزيد لوحدها.</p>
+    <p class="warn">الخبطة في مكعب = خلصت.</p>
     <button id="play" class="btn" type="button">ابدأ الطيران</button>
     <p class="credit">بروتوتايب Three.js — <a href="https://github.com/mostafaessamdev">مصطفى عصام</a></p>
   </div>
@@ -62,10 +82,12 @@
 
 <section id="end" class="overlay" hidden>
   <div class="card">
-    <p>خبطت</p>
+    <p class="kicker">خبطت</p>
     <p id="endScore">0م</p>
+    <div class="divider"></div>
     <p id="endLine">أحسن: 0م</p>
     <p class="record" id="record" hidden>رقم قياسي جديد</p>
+    <span id="best" hidden>0</span>
     <button id="again" class="btn" type="button">تاني</button>
   </div>
 </section>
