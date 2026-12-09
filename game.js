@@ -215,7 +215,7 @@ function crash() {
   ui.flash.style.opacity = 0.5;
   setTimeout(() => { ui.flash.style.opacity = 0; }, 120);
   ui.endScore.textContent = m + 'م';
-  ui.endLine.textContent = 'أحسن: ' + best + 'م';
+  ui.endLine.textContent = isRecord ? '' : 'أحسن: ' + best + 'م';
   ui.record.hidden = !isRecord;
   ui.hud.hidden = true;
   ui.end.hidden = false;
