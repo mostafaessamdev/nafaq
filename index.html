@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#03040a" />
+<title>نفق — بروتوتايب 3D</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:#03040a; color:#eaf2ff;
+    font-family:"Segoe UI", Tahoma, system-ui, sans-serif; overflow:hidden; overscroll-behavior:none; }
+  body { -webkit-tap-highlight-color:transparent; user-select:none; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+  #hud { position:fixed; top:0; right:0; left:0; display:flex; justify-content:space-between;
+    padding:calc(env(safe-area-inset-top,0px) + 12px) 16px; pointer-events:none; font-variant-numeric:tabular-nums; }
+  #hud[hidden] { display:none; }
+  .stat { display:flex; flex-direction:column; gap:1px; }
+  .label { font-size:10px; letter-spacing:.14em; color:#7b8ba6; }
+  .value { font-size:26px; font-weight:700; line-height:1; }
+  .value.small { font-size:16px; color:#7b8ba6; font-weight:600; }
+  .overlay { position:fixed; inset:0; display:grid; place-items:center; padding:22px; text-align:center;
+    background:radial-gradient(120% 80% at 50% 40%, rgba(3,4,10,.35), rgba(3,4,10,.9)); }
+  .overlay[hidden] { display:none; }
+  .card { width:min(380px,100%); }
+  h1 { margin:0 0 10px; font-size:56px; letter-spacing:-.02em;
+    background:linear-gradient(180deg,#ffffff,#4d8cff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  p { margin:0 0 9px; color:#93a3bd; line-height:1.7; font-size:14px; }
+  b { color:#eaf2ff; font-weight:600; }
+  .btn { margin-top:14px; width:100%; padding:15px; border:0; border-radius:12px; cursor:pointer;
+    background:linear-gradient(180deg,#5b9dff,#2f6cff); color:#fff; font:inherit; font-size:17px; font-weight:700; }
+  .btn:active { transform:scale(.99); }
+  #endScore { font-size:48px; font-weight:700; margin:4px 0 2px; }
+  .record { color:#ffd166; font-weight:600; }
+  .credit { margin-top:16px; font-size:12px; color:#5f6d85; }
+  .credit a { color:#5f6d85; }
+  #flash { position:fixed; inset:0; background:#ff2d6f; opacity:0; pointer-events:none; transition:opacity .35s; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<header id="hud" hidden>
+  <div class="stat">
+    <span class="label">المسافة</span>
+    <span class="value"><span id="score">0</span>م</span>
+  </div>
+  <div class="stat" style="align-items:flex-start">
+    <span class="label">أحسن</span>
+    <span class="value small"><span id="best">0</span>م</span>
+  </div>
+</header>
+
+<section id="start" class="overlay">
+  <div class="card">
+    <h1>نفق</h1>
+    <p>طيران في نفق متولّد لحاله. حرّك الماوس أو إيدك عشان تتجنب المكعبات، والسرعة بتزيد لوحدها.</p>
+    <p><b>الخبطة في مكعب = خلصت.</b> الحيطة بترجعك جوه النفق.</p>
+    <button id="play" class="btn" type="button">ابدأ الطيران</button>
+    <p class="credit">بروتوتايب Three.js — <a href="https://github.com/mostafaessamdev">مصطفى عصام</a></p>
+  </div>
+</section>
+
+<section id="end" class="overlay" hidden>
+  <div class="card">
+    <p>خبطت</p>
+    <p id="endScore">0م</p>
+    <p id="endLine">أحسن: 0م</p>
+    <p class="record" id="record" hidden>رقم قياسي جديد</p>
+    <button id="again" class="btn" type="button">تاني</button>
+  </div>
+</section>
+
+<div id="flash"></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
